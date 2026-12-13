@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f3d3e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Academic Companion</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f2efe9;
+      --primary: #0f3d3e;
+      --primary-light: #e2f1ef;
+      --primary-dark: #092627;
+      --accent: #c2410c;
+      --accent-light: #ffedd5;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --info: #1d4ed8;
+      --info-light: #dbeafe;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #e7e2da;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    /* Top App Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 14px 16px 12px;
+      box-shadow: 0 2px 12px rgba(9, 38, 39, 0.18);
+    }
+
+    .app-bar-top {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-bar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-bar-title h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .app-bar-subtitle {
+      font-size: 0.74rem;
+      color: #b7e4df;
+      display: block;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    /* Quick Entry Strip */
+    .quick-entry-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-entry-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .quick-entry-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .quick-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .quick-btn span.plus {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    /* Horizontal Section Tabs */
+    .tabs-rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .tabs-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .tab-pill .tab-count {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .tab-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .tab-pill.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Search & Filter Bar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 61, 62, 0.12);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Cards List */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.cat-reminders { border-left-color: #c2410c; }
+    .card.cat-tasks { border-left-color: #b45309; }
+    .card.cat-reading { border-left-color: #1d4ed8; }
+    .card.cat-discussions { border-left-color: #7c3aed; }
+    .card.cat-conferences { border-left-color: #0f766e; }
+
+    .card.completed {
+      opacity: 0.68;
+    }
+
+    .card.completed .card-title {
+      text-decoration: line-through;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-toggle {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--primary);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .check-toggle.checked {
+      background: var(--primary);
+    }
+
+    .card-code {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-accent { background: var(--accent-light); color: var(--accent); }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+    .badge-success { background: var(--success-light); color: var(--success); }
+    .badge-info { background: var(--info-light); color: var(--info); }
+    .badge-muted { background: var(--surface-alt); color: var(--text-muted); }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-notes {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-sm:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-sm.danger:hover {
+      background: var(--danger-light);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 35;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      height: 52px;
+      padding: 0 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(194, 65, 12, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.55);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (min-width: 600px) {
+      .modal {
+        border-radius: 20px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1c1917;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .backup-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+  
+    .due-strip {
+      background: var(--accent-light);
+      color: #7c2d12;
+      border: 1px solid #fdba74;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+    .due-strip.alert { background: var(--danger-light); color: #7f1d1d; border-color: #fca5a5; }
+    .install-note { font-size: 0.82rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-bar-top">
+      <div class="app-bar-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <div>
+          <h1>Academic Desk</h1>
+          <span class="app-bar-subtitle">Courses, Reminders, Tasks, Readings &amp; Discussions</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="openBackupBtn" type="button" title="Backup or Restore Data">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Backup
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="dueStrip"></div>
+
+    <!-- Quick Entry Strip -->
+    <section class="quick-entry-panel" aria-label="Quick Add">
+      <div class="quick-entry-label">Quick Entry</div>
+      <div class="quick-entry-buttons">
+        <button type="button" class="quick-btn" data-quick-add="reminders"><span class="plus">+</span> Reminder</button>
+        <button type="button" class="quick-btn" data-quick-add="tasks"><span class="plus">+</span> Pending Task</button>
+        <button type="button" class="quick-btn" data-quick-add="reading"><span class="plus">+</span> Course Reading</button>
+        <button type="button" class="quick-btn" data-quick-add="discussions"><span class="plus">+</span> Point to Discuss</button>
+        <button type="button" class="quick-btn" data-quick-add="courses"><span class="plus">+</span> Course</button>
+        <button type="button" class="quick-btn" data-quick-add="conferences"><span class="plus">+</span> Conference</button>
+      </div>
+    </section>
+
+    <!-- Section Tabs -->
+    <nav class="tabs-rail" id="tabsRail" aria-label="Academic Sections"></nav>
+
+    <!-- Search & Filter -->
+    <section class="toolbar">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" id="searchInput" class="search-input" placeholder="Search current section...">
+      </div>
+      <div class="chips-row" id="filterChips"></div>
+    </section>
+
+    <!-- Records List -->
+    <section class="cards-list" id="cardsList" aria-live="polite"></section>
+  </main>
+
+  <button class="fab" id="fabAddBtn" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    <span id="fabLabel">Add Reminder</span>
+  </button>
+
+  <!-- Add/Edit Item Modal -->
+  <div class="modal-backdrop" id="itemModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="itemModalTitle">Add Item</h2>
+        <button class="close-btn" id="closeItemModalBtn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="itemForm" class="form-grid"></form>
+    </div>
+  </div>
+
+  <!-- Backup/Restore Modal -->
+  <div class="modal-backdrop" id="backupModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="backupModalTitle">Backup &amp; Phone Transfer</h2>
+        <button class="close-btn" id="closeBackupModalBtn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="backup-box">
+        <p>Your records are saved automatically on this device. Export a JSON file to back up your data or move it between your computer and phone.</p>
+        <button class="btn-primary" id="exportJsonBtn" type="button">Download JSON Backup</button>
+        <div class="field">
+          <label for="importJsonInput">Restore from JSON Backup</label>
+          <input type="file" id="importJsonInput" accept=".json,application/json">
+        </div>
+        <button class="btn-sm danger" id="resetSampleBtn" type="button" style="justify-content:center; padding:10px;">Erase All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "academic_companion_v1";
+
+      const DEFAULT_DATA = {
+        courses: [],
+        reminders: [],
+        tasks: [],
+        reading: [],
+        discussions: [],
+        conferences: []
+      };
+
+      let state = {
+        activeTab: "reminders",
+        modalTab: "reminders",
+        search: "",
+        filter: "All",
+        editingId: null,
+        data: loadData()
+      };
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.courses)) {
+              if (!Array.isArray(parsed.tasks)) parsed.tasks = JSON.parse(JSON.stringify(DEFAULT_DATA.tasks));
+              if (!Array.isArray(parsed.discussions)) parsed.discussions = JSON.parse(JSON.stringify(DEFAULT_DATA.discussions));
+              if (!Array.isArray(parsed.reminders)) parsed.reminders = [];
+              if (!Array.isArray(parsed.reading)) parsed.reading = [];
+              if (!Array.isArray(parsed.conferences)) parsed.conferences = [];
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // Storage unavailable
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch (e) {
+          // Storage unavailable
+        }
+      }
+
+      function uid(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2400);
+      }
+
+      const TAB_CONFIG = {
+        reminders: {
+          label: "Reminders",
+          fab: "Add Reminder",
+          searchPlaceholder: "Search reminders by title, category, course...",
+          filters: ["All", "Pending", "Completed", "High"]
+        },
+        tasks: {
+          label: "Pending Tasks",
+          fab: "Add Pending Task",
+          searchPlaceholder: "Search pending tasks by title or course...",
+          filters: ["All", "Pending", "Completed", "High"]
+        },
+        reading: {
+          label: "Course Readings",
+          fab: "Add Reading",
+          searchPlaceholder: "Search course readings, books, articles...",
+          filters: ["All", "Course Reading", "Book", "Article", "To Read", "Reading", "Finished"]
+        },
+        discussions: {
+          label: "Points to Discuss",
+          fab: "Add Discussion Point",
+          searchPlaceholder: "Search discussion points by topic, course, person...",
+          filters: ["All", "Open", "Discussed", "Lecture", "Office Hours", "Faculty Meeting"]
+        },
+        courses: {
+          label: "Courses",
+          fab: "Add Course",
+          searchPlaceholder: "Search courses by code, title, term...",
+          filters: ["All", "Active", "Upcoming", "Archived"]
+        },
+        conferences: {
+          label: "Conferences",
+          fab: "Add Conference",
+          searchPlaceholder: "Search conferences by name, location...",
+          filters: ["All", "Interested", "Abstract Submitted", "Attending", "Archived"]
+        }
+      };
+
+      const TAB_ORDER = ["reminders", "tasks", "reading", "discussions", "courses", "conferences"];
+
+      function getTabCount(tab) {
+        if (tab === "reminders") return state.data.reminders.filter(function (r) { return !r.completed; }).length;
+        if (tab === "tasks") return state.data.tasks.filter(function (t) { return !t.completed; }).length;
+        if (tab === "discussions") return state.data.discussions.filter(function (d) { return !d.discussed; }).length;
+        if (tab === "reading") return state.data.reading.filter(function (b) { return b.status !== "Finished"; }).length;
+        if (tab === "courses") return state.data.courses.filter(function (c) { return c.status === "Active"; }).length;
+        return state.data.conferences.length;
+      }
+
+      function renderTabs() {
+        const rail = document.getElementById("tabsRail");
+        rail.innerHTML = TAB_ORDER.map(function (tab) {
+          const active = state.activeTab === tab ? "active" : "";
+          return '<button type="button" class="tab-pill ' + active + '" data-tab="' + tab + '">' +
+            '<span>' + escapeHtml(TAB_CONFIG[tab].label) + '</span>' +
+            '<span class="tab-count">' + getTabCount(tab) + '</span>' +
+          '</button>';
+        }).join("");
+      }
+
+      function renderToolbar() {
+        const cfg = TAB_CONFIG[state.activeTab];
+        document.getElementById("fabLabel").textContent = cfg.fab;
+        document.getElementById("searchInput").placeholder = cfg.searchPlaceholder;
+        document.getElementById("searchInput").value = state.search;
+
+        const chipsRow = document.getElementById("filterChips");
+        chipsRow.innerHTML = cfg.filters.map(function (f) {
+          const active = state.filter === f ? "active" : "";
+          return '<button type="button" class="chip ' + active + '" data-filter="' + escapeHtml(f) + '">' + escapeHtml(f) + '</button>';
+        }).join("");
+      }
+
+      function statusBadgeClass(val) {
+        if (val === "Active" || val === "Finished" || val === "Attending" || val === "Discussed" || val === "Low") return "badge-success";
+        if (val === "High" || val === "Overdue") return "badge-danger";
+        if (val === "Upcoming" || val === "Reading" || val === "Abstract Submitted" || val === "Medium" || val === "Open") return "badge-accent";
+        if (val === "Interested" || val === "To Read" || val === "Course Reading") return "badge-info";
+        return "badge-muted";
+      }
+
+      function todayStr(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + (offsetDays || 0));
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function isOverdue(dateStr, completed) {
+        if (!dateStr || completed) return false;
+        return dateStr < todayStr();
+      }
+
+      function renderList() {
+        const listEl = document.getElementById("cardsList");
+        const q = state.search.trim().toLowerCase();
+        const f = state.filter;
+        let items = (state.data[state.activeTab] || []).slice();
+
+        items = items.filter(function (item) {
+          const hay = JSON.stringify(item).toLowerCase();
+          if (q && hay.indexOf(q) === -1) return false;
+          if (f === "All") return true;
+
+          if (state.activeTab === "courses") return item.status === f;
+          if (state.activeTab === "reminders" || state.activeTab === "tasks") {
+            if (f === "Pending") return !item.completed;
+            if (f === "Completed") return !!item.completed;
+            if (f === "High") return item.priority === "High";
+          }
+          if (state.activeTab === "reading") {
+            return item.status === f || item.type === f;
+          }
+          if (state.activeTab === "discussions") {
+            if (f === "Open") return !item.discussed;
+            if (f === "Discussed") return !!item.discussed;
+            return item.context === f;
+          }
+          if (state.activeTab === "conferences") {
+            return item.status === f;
+          }
+          return true;
+        });
+
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">' +
+            '<h3>' + (state.search || state.filter !== "All" ? "Nothing matches" : "Nothing here yet") + '</h3>' +
+            '<p>' + (state.search || state.filter !== "All" ? "Clear the search or filter to see everything." : 'Tap "' + escapeHtml(TAB_CONFIG[state.activeTab].fab) + '" to add your first one.') + '</p>' +
+          '</div>';
+          return;
+        }
+
+        if (state.activeTab === "courses") {
+          listEl.innerHTML = items.map(function (c) {
+            return '<article class="card">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<span class="card-code">' + escapeHtml(c.code) + '</span>' +
+                  '<div class="card-title">' + escapeHtml(c.title) + '</div>' +
+                  '<div class="card-subtitle">' + escapeHtml(c.term) + '</div>' +
+                '</div>' +
+                '<span class="badge ' + statusBadgeClass(c.status) + '">' + escapeHtml(c.status) + '</span>' +
+              '</div>' +
+              '<div class="card-meta">' +
+                (c.schedule ? '<span>' + escapeHtml(c.schedule) + '</span>' : '') +
+                (c.students ? '<span>' + escapeHtml(c.students) + ' students</span>' : '') +
+              '</div>' +
+              (c.notes ? '<div class="card-notes">' + escapeHtml(c.notes) + '</div>' : '') +
+              '<div class="card-actions">' +
+                '<button type="button" class="btn-sm" data-edit="' + c.id + '">Edit</button>' +
+                '<button type="button" class="btn-sm danger" data-delete="' + c.id + '">Delete</button>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+        } else if (state.activeTab === "reminders" || state.activeTab === "tasks") {
+          items.sort(function (a, b) {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            return (a.dueDate || "9999").localeCompare(b.dueDate || "9999");
+          });
+          const catClass = state.activeTab === "reminders" ? "cat-reminders" : "cat-tasks";
+          listEl.innerHTML = items.map(function (r) {
+            const overdue = isOverdue(r.dueDate, r.completed);
+            const subParts = [];
+            if (r.category) subParts.push(escapeHtml(r.category));
+            if (r.courseCode) subParts.push(escapeHtml(r.courseCode));
+            return '<article class="card ' + catClass + (r.completed ? " completed" : "") + '">' +
+              '<div class="card-header">' +
+                '<div class="card-title-wrap">' +
+                  '<button type="button" class="check-toggle ' + (r.completed ? "checked" : "") + '" data-toggle="' + r.id + '" aria-label="Toggle complete">' +
+                    (r.completed ? '&#10003;' : '') +
+                  '</button>' +
+                  '<div>' +
+                    '<div class="card-title">' + escapeHtml(r.title) + '</div>' +
+                    (subParts.length ? '<div class="card-subtitle">' + subParts.join(' &middot; ') + '</div>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<span class="badge ' + statusBadgeClass(overdue ? "Overdue" : r.priority) + '">' +
+                  (overdue ? "Overdue" : escapeHtml(r.priority)) +
+                '</span>' +
+              '</div>' +
+              '<div class="card-meta">' +
+                (r.dueDate ? '<span>Due: ' + escapeHtml(r.dueDate) + '</span>' : '') +
+              '</div>' +
+              (r.notes ? '<div class="card-notes">' + escapeHtml(r.notes) + '</div>' : '') +
+              '<div class="card-actions">' +
+                (r.dueDate ? '<button type="button" class="btn-sm" data-ics="' + r.id + '">Add to calendar</button>' : '') +
+                '<button type="button" class="btn-sm" data-edit="' + r.id + '">Edit</button>' +
+                '<button type="button" class="btn-sm danger" data-delete="' + r.id + '">Delete</button>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+        } else if (state.activeTab === "reading") {
+          listEl.innerHTML = items.map(function (b) {
+            const metaBits = [];
+            if (b.courseCode) metaBits.push("Course: " + escapeHtml(b.courseCode));
+            if (b.weekOrUnit) metaBits.push(escapeHtml(b.weekOrUnit));
+            return '<article class="card cat-reading">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<span class="card-code">' + escapeHtml(b.type) + '</span>' +
+                  '<div class="card-title">' + escapeHtml(b.title) + '</div>' +
+                  '<div class="card-subtitle">' + escapeHtml(b.author || "Author not set") + (b.year ? ' (' + escapeHtml(b.year) + ')' : '') + '</div>' +
+                '</div>' +
+                '<span class="badge ' + statusBadgeClass(b.status) + '">' + escapeHtml(b.status) + '</span>' +
+              '</div>' +
+              (metaBits.length ? '<div class="card-meta"><span>' + metaBits.join(' &middot; ') + '</span></div>' : '') +
+              (b.notes ? '<div class="card-notes">' + escapeHtml(b.notes) + '</div>' : '') +
+              '<div class="card-actions">' +
+                (b.url ? '<a class="btn-sm" href="' + escapeHtml(b.url) + '" target="_blank" rel="noopener noreferrer">Open Link</a>' : '') +
+                '<button type="button" class="btn-sm" data-edit="' + b.id + '">Edit</button>' +
+                '<button type="button" class="btn-sm danger" data-delete="' + b.id + '">Delete</button>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+        } else if (state.activeTab === "discussions") {
+          items.sort(function (a, b) {
+            return (a.discussed === b.discussed) ? 0 : (a.discussed ? 1 : -1);
+          });
+          listEl.innerHTML = items.map(function (d) {
+            const subParts = [escapeHtml(d.context || "Discussion")];
+            if (d.courseCode) subParts.push(escapeHtml(d.courseCode));
+            if (d.withWhom) subParts.push("With: " + escapeHtml(d.withWhom));
+            return '<article class="card cat-discussions' + (d.discussed ? " completed" : "") + '">' +
+              '<div class="card-header">' +
+                '<div class="card-title-wrap">' +
+                  '<button type="button" class="check-toggle ' + (d.discussed ? "checked" : "") + '" data-toggle="' + d.id + '" aria-label="Mark discussed">' +
+                    (d.discussed ? '&#10003;' : '') +
+                  '</button>' +
+                  '<div>' +
+                    '<div class="card-title">' + escapeHtml(d.topic) + '</div>' +
+                    '<div class="card-subtitle">' + subParts.join(' &middot; ') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="badge ' + statusBadgeClass(d.discussed ? "Discussed" : "Open") + '">' + (d.discussed ? "Discussed" : "Open") + '</span>' +
+              '</div>' +
+              (d.notes ? '<div class="card-notes">' + escapeHtml(d.notes) + '</div>' : '') +
+              '<div class="card-actions">' +
+                '<button type="button" class="btn-sm" data-edit="' + d.id + '">Edit</button>' +
+                '<button type="button" class="btn-sm danger" data-delete="' + d.id + '">Delete</button>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+        } else if (state.activeTab === "conferences") {
+          listEl.innerHTML = items.map(function (fItem) {
+            return '<article class="card cat-conferences">' +
+              '<div class="card-header">' +
+                '<div>' +
+                  '<div class="card-title">' + escapeHtml(fItem.name) + '</div>' +
+                  '<div class="card-subtitle">' + escapeHtml(fItem.location || "Location TBD") + (fItem.dates ? ' &middot; ' + escapeHtml(fItem.dates) : '') + '</div>' +
+                '</div>' +
+                '<span class="badge ' + statusBadgeClass(fItem.status) + '">' + escapeHtml(fItem.status) + '</span>' +
+              '</div>' +
+              '<div class="card-meta">' +
+                (fItem.cfpDeadline ? '<span>CFP / Submission Deadline: <strong>' + escapeHtml(fItem.cfpDeadline) + '</strong></span>' : '') +
+              '</div>' +
+              (fItem.notes ? '<div class="card-notes">' + escapeHtml(fItem.notes) + '</div>' : '') +
+              '<div class="card-actions">' +
+                (fItem.cfpDeadline ? '<button type="button" class="btn-sm" data-ics="' + fItem.id + '">Add deadline to calendar</button>' : '') +
+                (fItem.url ? '<a class="btn-sm" href="' + escapeHtml(fItem.url) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '') +
+                '<button type="button" class="btn-sm" data-edit="' + fItem.id + '">Edit</button>' +
+                '<button type="button" class="btn-sm danger" data-delete="' + fItem.id + '">Delete</button>' +
+              '</div>' +
+            '</article>';
+          }).join("");
+        }
+      }
+
+      function renderDueStrip() {
+        const t0 = todayStr(), t3 = todayStr(3);
+        const open = state.data.reminders.concat(state.data.tasks).filter(function (x) { return !x.completed && x.dueDate; });
+        const overdue = open.filter(function (x) { return x.dueDate < t0; }).length;
+        const today = open.filter(function (x) { return x.dueDate === t0; }).length;
+        const soon = open.filter(function (x) { return x.dueDate > t0 && x.dueDate <= t3; }).length;
+        const cfp = state.data.conferences.filter(function (c) { return c.status === "Interested" && c.cfpDeadline && c.cfpDeadline >= t0 && c.cfpDeadline <= todayStr(30); }).length;
+        const bits = [];
+        if (overdue) bits.push('<strong>' + overdue + ' overdue</strong>');
+        if (today) bits.push('<strong>' + today + ' due today</strong>');
+        if (soon) bits.push(soon + ' in the next 3 days');
+        if (cfp) bits.push(cfp + ' conference deadline' + (cfp > 1 ? 's' : '') + ' within 30 days');
+        const el = document.getElementById("dueStrip");
+        el.innerHTML = bits.length ? '<div class="due-strip' + (overdue ? ' alert' : '') + '">' + bits.join(' &middot; ') + '</div>' : '';
+      }
+
+      function icsEscape(t) {
+        return String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+      }
+
+      function downloadIcs(title, dateStr, notes) {
+        const d0 = dateStr.replace(/-/g, "");
+        const nd = new Date(dateStr + "T00:00:00");
+        nd.setDate(nd.getDate() + 1);
+        const d1 = nd.getFullYear() + String(nd.getMonth() + 1).padStart(2, "0") + String(nd.getDate()).padStart(2, "0");
+        const lines = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Academic Desk//EN", "BEGIN:VEVENT",
+          "UID:" + uid("ics") + "@academic-desk",
+          "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+          "DTSTART;VALUE=DATE:" + d0, "DTEND;VALUE=DATE:" + d1,
+          "SUMMARY:" + icsEscape(title), "DESCRIPTION:" + icsEscape(notes),
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(title), "TRIGGER:PT9H", "END:VALARM",
+          "END:VEVENT", "END:VCALENDAR"
+        ];
+        const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "reminder.ics";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function renderAll() {
+        renderDueStrip();
+        renderTabs();
+        renderToolbar();
+        renderList();
+      }
+
+      function openItemModal(editId, targetTab) {
+        const tab = targetTab || state.activeTab;
+        state.modalTab = tab;
+        state.editingId = editId || null;
+        const existing = editId ? (state.data[tab] || []).find(function (x) { return x.id === editId; }) : null;
+        const titleEl = document.getElementById("itemModalTitle");
+        const form = document.getElementById("itemForm");
+
+        const titles = {
+          courses: "Course",
+          reminders: "Reminder",
+          tasks: "Pending Task",
+          reading: "Course Reading / Book",
+          discussions: "Point to Discuss",
+          conferences: "Conference"
+        };
+        titleEl.textContent = (existing ? "Edit " : "Add ") + (titles[tab] || "Item");
+
+        let html = "";
+        if (tab === "courses") {
+          const c = existing || { code: "", title: "", term: "", schedule: "", students: "", status: "Active", notes: "" };
+          html =
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_code">Course Code *</label><input id="f_code" required value="' + escapeHtml(c.code) + '" placeholder="e.g. CS 301"></div>' +
+              '<div class="field"><label for="f_term">Term / Semester *</label><input id="f_term" required value="' + escapeHtml(c.term) + '" placeholder="e.g. Fall 2026"></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_title">Course Title *</label><input id="f_title" required value="' + escapeHtml(c.title) + '" placeholder="e.g. Data Structures"></div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_schedule">Schedule &amp; Room</label><input id="f_schedule" value="' + escapeHtml(c.schedule) + '" placeholder="Mon/Wed 10 AM"></div>' +
+              '<div class="field"><label for="f_students">Students</label><input id="f_students" type="number" min="0" value="' + escapeHtml(c.students) + '" placeholder="e.g. 45"></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_status">Status</label><select id="f_status">' +
+              ["Active", "Upcoming", "Archived"].map(function (o) { return '<option ' + (c.status === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+            '</select></div>' +
+            '<div class="field"><label for="f_notes">Syllabus / Teaching Notes</label><textarea id="f_notes" placeholder="Topics, grading notes, textbook...">' + escapeHtml(c.notes) + '</textarea></div>';
+        } else if (tab === "reminders") {
+          const r = existing || { title: "", category: "Deadline", dueDate: "", priority: "Medium", courseCode: "", notes: "" };
+          html =
+            '<div class="field"><label for="f_title">Reminder Title *</label><input id="f_title" required value="' + escapeHtml(r.title) + '" placeholder="e.g. Submit midterm grades"></div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_category">Category</label><select id="f_category">' +
+                ["Deadline", "Grading", "Lecture Prep", "Meeting", "Admin"].map(function (o) { return '<option ' + (r.category === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+              '<div class="field"><label for="f_priority">Priority</label><select id="f_priority">' +
+                ["High", "Medium", "Low"].map(function (o) { return '<option ' + (r.priority === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+            '</div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_dueDate">Due Date</label><input id="f_dueDate" type="date" value="' + escapeHtml(r.dueDate) + '"></div>' +
+              '<div class="field"><label for="f_courseCode">Course (optional)</label><input id="f_courseCode" value="' + escapeHtml(r.courseCode) + '" placeholder="e.g. CS 301"></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_notes">Notes</label><textarea id="f_notes" placeholder="Details or checklist...">' + escapeHtml(r.notes) + '</textarea></div>';
+        } else if (tab === "tasks") {
+          const t = existing || { title: "", courseCode: "", dueDate: "", priority: "Medium", notes: "" };
+          html =
+            '<div class="field"><label for="f_title">Task Title *</label><input id="f_title" required value="' + escapeHtml(t.title) + '" placeholder="e.g. Grade Lab 4 submissions"></div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_courseCode">Course (optional)</label><input id="f_courseCode" value="' + escapeHtml(t.courseCode) + '" placeholder="e.g. CS 301"></div>' +
+              '<div class="field"><label for="f_priority">Priority</label><select id="f_priority">' +
+                ["High", "Medium", "Low"].map(function (o) { return '<option ' + (t.priority === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_dueDate">Target Date</label><input id="f_dueDate" type="date" value="' + escapeHtml(t.dueDate) + '"></div>' +
+            '<div class="field"><label for="f_notes">Task Notes</label><textarea id="f_notes" placeholder="Steps, rubric details...">' + escapeHtml(t.notes) + '</textarea></div>';
+        } else if (tab === "reading") {
+          const b = existing || { type: "Course Reading", title: "", author: "", year: "", courseCode: "", weekOrUnit: "", status: "To Read", url: "", notes: "" };
+          html =
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_type">Type</label><select id="f_type">' +
+                ["Course Reading", "Book", "Article", "Paper"].map(function (o) { return '<option ' + (b.type === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+              '<div class="field"><label for="f_status">Status</label><select id="f_status">' +
+                ["To Read", "Reading", "Finished"].map(function (o) { return '<option ' + (b.status === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_title">Title *</label><input id="f_title" required value="' + escapeHtml(b.title) + '" placeholder="Reading, book, or article title"></div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_author">Author(s)</label><input id="f_author" value="' + escapeHtml(b.author) + '" placeholder="Author name(s)"></div>' +
+              '<div class="field"><label for="f_year">Year / Journal</label><input id="f_year" value="' + escapeHtml(b.year) + '" placeholder="e.g. 2025"></div>' +
+            '</div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_courseCode">Course (optional)</label><input id="f_courseCode" value="' + escapeHtml(b.courseCode) + '" placeholder="e.g. CS 301"></div>' +
+              '<div class="field"><label for="f_weekOrUnit">Week / Module</label><input id="f_weekOrUnit" value="' + escapeHtml(b.weekOrUnit) + '" placeholder="e.g. Week 5"></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_url">URL / DOI (optional)</label><input id="f_url" type="url" value="' + escapeHtml(b.url) + '" placeholder="https://..."></div>' +
+            '<div class="field"><label for="f_notes">Key Takeaways / Notes</label><textarea id="f_notes" placeholder="Summary, discussion prompts...">' + escapeHtml(b.notes) + '</textarea></div>';
+        } else if (tab === "discussions") {
+          const d = existing || { topic: "", context: "Lecture", courseCode: "", withWhom: "", notes: "" };
+          html =
+            '<div class="field"><label for="f_topic">Point / Topic to Discuss *</label><input id="f_topic" required value="' + escapeHtml(d.topic) + '" placeholder="e.g. Clarify midterm project scope"></div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_context">Setting</label><select id="f_context">' +
+                ["Lecture", "Office Hours", "Faculty Meeting", "Student", "Research"].map(function (o) { return '<option ' + (d.context === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+              '<div class="field"><label for="f_courseCode">Course (optional)</label><input id="f_courseCode" value="' + escapeHtml(d.courseCode) + '" placeholder="e.g. CS 301"></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_withWhom">With Whom (optional)</label><input id="f_withWhom" value="' + escapeHtml(d.withWhom) + '" placeholder="e.g. Teaching Assistant, Dept Chair"></div>' +
+            '<div class="field"><label for="f_notes">Supporting Notes / Questions</label><textarea id="f_notes" placeholder="Key points or examples to bring up...">' + escapeHtml(d.notes) + '</textarea></div>';
+        } else {
+          const cf = existing || { name: "", location: "", dates: "", cfpDeadline: "", status: "Interested", url: "", notes: "" };
+          html =
+            '<div class="field"><label for="f_name">Conference Name *</label><input id="f_name" required value="' + escapeHtml(cf.name) + '" placeholder="e.g. NeurIPS 2027"></div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_location">Location</label><input id="f_location" value="' + escapeHtml(cf.location) + '" placeholder="City, Country or Virtual"></div>' +
+              '<div class="field"><label for="f_dates">Conference Dates</label><input id="f_dates" value="' + escapeHtml(cf.dates) + '" placeholder="e.g. Dec 2027"></div>' +
+            '</div>' +
+            '<div class="form-row-2">' +
+              '<div class="field"><label for="f_cfpDeadline">CFP / Paper Deadline</label><input id="f_cfpDeadline" type="date" value="' + escapeHtml(cf.cfpDeadline) + '"></div>' +
+              '<div class="field"><label for="f_status">Status</label><select id="f_status">' +
+                ["Interested", "Abstract Submitted", "Attending", "Archived"].map(function (o) { return '<option ' + (cf.status === o ? "selected" : "") + '>' + o + '</option>'; }).join("") +
+              '</select></div>' +
+            '</div>' +
+            '<div class="field"><label for="f_url">Website URL (optional)</label><input id="f_url" type="url" value="' + escapeHtml(cf.url) + '" placeholder="https://..."></div>' +
+            '<div class="field"><label for="f_notes">Notes</label><textarea id="f_notes" placeholder="Track, submission ideas, travel...">' + escapeHtml(cf.notes) + '</textarea></div>';
+        }
+
+        html += '<div class="modal-footer">' +
+          '<button type="button" class="btn-secondary" id="cancelItemBtn">Cancel</button>' +
+          '<button type="submit" class="btn-primary">' + (existing ? "Save Changes" : "Save Record") + '</button>' +
+        '</div>';
+
+        form.innerHTML = html;
+        document.getElementById("cancelItemBtn").addEventListener("click", closeItemModal);
+        document.getElementById("itemModalBackdrop").classList.add("open");
+      }
+
+      function closeItemModal() {
+        document.getElementById("itemModalBackdrop").classList.remove("open");
+        state.editingId = null;
+      }
+
+      function handleItemSubmit(e) {
+        e.preventDefault();
+        const tab = state.modalTab;
+        const val = function (id) {
+          const el = document.getElementById(id);
+          return el ? el.value.trim() : "";
+        };
+
+        let record;
+        if (tab === "courses") {
+          record = {
+            id: state.editingId || uid("c"),
+            code: val("f_code"),
+            title: val("f_title"),
+            term: val("f_term"),
+            schedule: val("f_schedule"),
+            students: val("f_students"),
+            status: val("f_status"),
+            notes: val("f_notes")
+          };
+        } else if (tab === "reminders") {
+          const prev = state.editingId ? state.data.reminders.find(function (x) { return x.id === state.editingId; }) : null;
+          record = {
+            id: state.editingId || uid("r"),
+            title: val("f_title"),
+            category: val("f_category"),
+            priority: val("f_priority"),
+            dueDate: val("f_dueDate"),
+            courseCode: val("f_courseCode"),
+            completed: prev ? !!prev.completed : false,
+            notes: val("f_notes")
+          };
+        } else if (tab === "tasks") {
+          const prev = state.editingId ? state.data.tasks.find(function (x) { return x.id === state.editingId; }) : null;
+          record = {
+            id: state.editingId || uid("t"),
+            title: val("f_title"),
+            courseCode: val("f_courseCode"),
+            priority: val("f_priority"),
+            dueDate: val("f_dueDate"),
+            completed: prev ? !!prev.completed : false,
+            notes: val("f_notes")
+          };
+        } else if (tab === "reading") {
+          record = {
+            id: state.editingId || uid("b"),
+            type: val("f_type"),
+            status: val("f_status"),
+            title: val("f_title"),
+            author: val("f_author"),
+            year: val("f_year"),
+            courseCode: val("f_courseCode"),
+            weekOrUnit: val("f_weekOrUnit"),
+            url: val("f_url"),
+            notes: val("f_notes")
+          };
+        } else if (tab === "discussions") {
+          const prev = state.editingId ? state.data.discussions.find(function (x) { return x.id === state.editingId; }) : null;
+          record = {
+            id: state.editingId || uid("d"),
+            topic: val("f_topic"),
+            context: val("f_context"),
+            courseCode: val("f_courseCode"),
+            withWhom: val("f_withWhom"),
+            discussed: prev ? !!prev.discussed : false,
+            notes: val("f_notes")
+          };
+        } else {
+          record = {
+            id: state.editingId || uid("f"),
+            name: val("f_name"),
+            location: val("f_location"),
+            dates: val("f_dates"),
+            cfpDeadline: val("f_cfpDeadline"),
+            status: val("f_status"),
+            url: val("f_url"),
+            notes: val("f_notes")
+          };
+        }
+
+        if (state.editingId) {
+          state.data[tab] = state.data[tab].map(function (item) {
+            return item.id === state.editingId ? record : item;
+          });
+          showToast("Record updated");
+        } else {
+          state.data[tab].unshift(record);
+          state.activeTab = tab;
+          state.filter = "All";
+          showToast("Record added");
+        }
+
+        saveData();
+        closeItemModal();
+        renderAll();
+      }
+
+      // Event Listeners
+      document.getElementById("tabsRail").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-tab]");
+        if (!btn) return;
+        state.activeTab = btn.getAttribute("data-tab");
+        state.filter = "All";
+        state.search = "";
+        renderAll();
+      });
+
+      document.querySelectorAll("[data-quick-add]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openItemModal(null, btn.getAttribute("data-quick-add"));
+        });
+      });
+
+      document.getElementById("filterChips").addEventListener("click", function (e) {
+        const chip = e.target.closest("[data-filter]");
+        if (!chip) return;
+        state.filter = chip.getAttribute("data-filter");
+        renderToolbar();
+        renderList();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.search = e.target.value;
+        renderList();
+      });
+
+      document.getElementById("cardsList").addEventListener("click", function (e) {
+        const toggleBtn = e.target.closest("[data-toggle]");
+        if (toggleBtn) {
+          const id = toggleBtn.getAttribute("data-toggle");
+          if (state.activeTab === "discussions") {
+            state.data.discussions = state.data.discussions.map(function (d) {
+              if (d.id === id) d.discussed = !d.discussed;
+              return d;
+            });
+          } else {
+            state.data[state.activeTab] = state.data[state.activeTab].map(function (r) {
+              if (r.id === id) r.completed = !r.completed;
+              return r;
+            });
+          }
+          saveData();
+          renderAll();
+          return;
+        }
+
+        const icsBtn = e.target.closest("[data-ics]");
+        if (icsBtn) {
+          const rec = state.data[state.activeTab].find(function (x) { return x.id === icsBtn.getAttribute("data-ics"); });
+          if (rec) {
+            if (state.activeTab === "conferences") downloadIcs("CFP deadline: " + rec.name, rec.cfpDeadline, rec.notes);
+            else downloadIcs(rec.title, rec.dueDate, rec.notes);
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest("[data-edit]");
+        if (editBtn) {
+          openItemModal(editBtn.getAttribute("data-edit"), state.activeTab);
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete]");
+        if (delBtn) {
+          const id = delBtn.getAttribute("data-delete");
+          if (!window.confirm("Delete this record? This cannot be undone.")) return;
+          state.data[state.activeTab] = state.data[state.activeTab].filter(function (x) { return x.id !== id; });
+          saveData();
+          renderAll();
+          showToast("Record deleted");
+        }
+      });
+
+      document.getElementById("fabAddBtn").addEventListener("click", function () {
+        openItemModal(null, state.activeTab);
+      });
+
+      document.getElementById("closeItemModalBtn").addEventListener("click", closeItemModal);
+      document.getElementById("itemForm").addEventListener("submit", handleItemSubmit);
+
+      // Backup & Restore
+      document.getElementById("openBackupBtn").addEventListener("click", function () {
+        document.getElementById("backupModalBackdrop").classList.add("open");
+      });
+      document.getElementById("closeBackupModalBtn").addEventListener("click", function () {
+        document.getElementById("backupModalBackdrop").classList.remove("open");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "academic-companion-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Backup downloaded");
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.courses) && Array.isArray(parsed.reminders)) {
+              if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
+              if (!Array.isArray(parsed.discussions)) parsed.discussions = [];
+              state.data = parsed;
+              saveData();
+              renderAll();
+              document.getElementById("backupModalBackdrop").classList.remove("open");
+              showToast("Backup restored");
+            } else {
+              showToast("Invalid backup file format");
+            }
+          } catch (err) {
+            showToast("Could not read JSON file");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("resetSampleBtn").addEventListener("click", function () {
+        if (!window.confirm("Erase every record on this device? Download a backup first if unsure.")) return;
+        state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveData();
+        renderAll();
+        document.getElementById("backupModalBackdrop").classList.remove("open");
+        showToast("All data erased");
+      });
+
+      renderAll();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
